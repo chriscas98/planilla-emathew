@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Liquidación de Productores</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div id="contenido-liquidacion">
+      <header class="site-header">
+        <div class="left">
+          <div class="brand">EXPORTACIONES EMATHEW S.A.S</div>
+          <div class="meta">SISTEMA DE LIQUIDACIÓN DE EMBARQUES</div>
+        </div>
+        <div class="right">
+          <div>IBM PRODUCTOR</div>
+          <div class="producer-id">
+            3219 <strong id="producer_name_header">TEODORO NISPERUZA</strong>
+          </div>
+        </div>
+      </header>
+
+      <main class="container">
+        <form id="liquidacionForm" class="card" onsubmit="return false;">
+          <h2>1. Datos del Productor</h2>
+          <div class="grid">
+            <div class="field">
+              <label>Productor</label
+              ><input
+                id="productor_nombre"
+                type="text"
+                placeholder="TEODORO NISPERUZA"
+              />
+            </div>
+            <div class="field">
+              <label>Código</label><input id="productor_codigo" type="text" />
+            </div>
+            <div class="field">
+              <label>Banco</label
+              ><input
+                id="productor_banco"
+                type="text"
+                placeholder="BANCOLOMBIA"
+              />
+            </div>
+            <div class="field">
+              <label>Tipo de cuenta</label
+              ><input id="productor_tipo_cuenta" type="text" />
+            </div>
+            <div class="field">
+              <label>Número de cuenta</label
+              ><input id="productor_num_cuenta" type="text" />
+            </div>
+            <div class="field">
+              <label>Documento titular</label
+              ><input id="productor_documento" type="text" />
+            </div>
+            <div class="field">
+              <label>Nombre titular</label
+              ><input id="productor_titular" type="text" />
+            </div>
+            <div class="field">
+              <label>Semana (editable)</label
+              ><input id="semana" type="number" min="1" max="53" />
+            </div>
+          </div>
+
+          <section class="card section">
+            <h3>2. Pagos</h3>
+            <div class="actions">
+              <button id="addPago" class="btn primary" type="button">
+                + Agregar pago
+              </button>
+            </div>
+            <div class="table-wrap">
+              <table id="tablaPagos">
+                <thead>
+                  <tr>
+                    <th>Fecha</th>
+                    <th>Tipo fruta</th>
+                    <th>Cajas</th>
+                    <th>Valor caja</th>
+                    <th>TRM</th>
+                    <th>Rechazadas</th>
+                    <th>Subtotal</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="card section">
+            <h3>3. Transporte</h3>
+            <div class="actions">
+              <button id="addTrans" class="btn primary" type="button">
+                + Agregar transporte
+              </button>
+            </div>
+            <div class="table-wrap">
+              <table id="tablaTransporte">
+                <thead>
+                  <tr>
+                    <th>Sector</th>
+                    <th>Valor unit.</th>
+                    <th>Cajas</th>
+                    <th>Total</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="card section">
+            <h3>4. Gastos</h3>
+            <div class="actions">
+              <button id="addGasto" class="btn primary" type="button">
+                + Agregar gasto
+              </button>
+            </div>
+            <div class="table-wrap">
+              <table id="tablaGastos">
+                <thead>
+                  <tr>
+                    <th>Tipo gasto</th>
+                    <th>Valor unit.</th>
+                    <th>Cantidad</th>
+                    <th>Subtotal</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="card section">
+            <h3>5. Préstamos</h3>
+            <div class="actions">
+              <button id="addPrest" class="btn primary" type="button">
+                + Agregar préstamo
+              </button>
+            </div>
+            <div class="table-wrap">
+              <table id="tablaPrestamos">
+                <thead>
+                  <tr>
+                    <th>Fecha</th>
+                    <th>Valor prestado</th>
+                    <th>Descuento</th>
+                    <th>Abono</th>
+                    <th>Total abonado</th>
+                    <th>Pendiente</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="card section totals-card">
+            <h3>6. Totales</h3>
+            <div class="totals-grid">
+              <div class="total">
+                <div class="label">Total pagos</div>
+                <div id="total_pagos" class="value">0.00</div>
+              </div>
+              <div class="total">
+                <div class="label">Total transporte</div>
+                <div id="total_trans" class="value">0.00</div>
+              </div>
+              <div class="total">
+                <div class="label">Total gastos</div>
+                <div id="total_gastos" class="value">0.00</div>
+              </div>
+              <div class="total">
+                <div class="label">Total préstamos (abonado)</div>
+                <div id="total_prest" class="value">0.00</div>
+              </div>
+              <div class="total">
+                <div class="label">Total deducciones</div>
+                <div id="total_deducciones" class="value">0.00</div>
+              </div>
+              <div class="total">
+                <div class="label">Retención (editable)</div>
+                <input id="input_retencion" type="number" value="0" />
+              </div>
+              <div class="total big">
+                <div class="label">Total a pagar</div>
+                <div id="total_a_pagar" class="value">0.00</div>
+              </div>
+              <div class="total">
+                <div class="label">Fecha/Hora (registro)</div>
+                <div id="fecha_liq_display"></div>
+              </div>
+              <div class="total">
+                <div class="label">Semana liquidación</div>
+                <div id="semana_display"></div>
+              </div>
+            </div>
+
+            <div class="actions" style="margin-top: 12px">
+              <button id="calcular" class="btn" type="button">
+                Recalcular
+              </button>
+              <button id="guardar" class="btn primary" type="button">
+                Guardar en Supabase
+              </button>
+              <button id="exportPdf" class="btn" type="button">
+                Exportar a PDF
+              </button>
+              <span id="status" class="small"></span>
+            </div>
+          </section>
+        </form>
+      </main>
+    </div>
+
+    <div id="printarea"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <script src="app.js"></script>
+  </body>
+</html>

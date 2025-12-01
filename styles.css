@@ -1,0 +1,144 @@
+:root {
+  /* CAMBIO DE COLOR AQUÍ: Nuevo verde institucional */
+  --blue: #004a29;
+  --bg: #f6f7fb;
+  --card: #fff;
+  --muted: #666;
+  --radius: 8px;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  font-family: Inter, Arial, Helvetica, sans-serif;
+  margin: 0;
+  background: var(--bg);
+  color: #111;
+}
+.site-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 18px 24px;
+  background: #fff;
+  border-bottom: 1px solid #eee;
+}
+.site-header .brand {
+  font-weight: 700;
+  color: var(--blue);
+}
+.site-header .meta {
+  font-size: 13px;
+  color: var(--muted);
+}
+.container {
+  max-width: 1100px;
+  margin: 20px auto;
+  padding: 0 14px;
+}
+.card {
+  background: var(--card);
+  padding: 14px;
+  border-radius: var(--radius);
+  box-shadow: 0 2px 8px rgba(10, 10, 10, 0.04);
+  margin-bottom: 12px;
+}
+.grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+.field label {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+input[type="text"],
+input[type="number"],
+input[type="date"] {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #e6e8ec;
+  border-radius: 6px;
+}
+.table-wrap {
+  overflow: auto;
+  margin-top: 10px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+th,
+td {
+  padding: 8px;
+  border: 1px solid #eee;
+  font-size: 13px;
+  text-align: left;
+}
+th {
+  background: #fafafa;
+}
+.actions {
+  margin: 8px 0;
+}
+.btn {
+  padding: 8px 12px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  cursor: pointer;
+}
+.btn.primary {
+  background: var(--blue);
+  color: #fff;
+  border: 0;
+}
+.small {
+  font-size: 13px;
+  color: var(--muted);
+  margin-left: 8px;
+}
+.totals-grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  margin-top: 8px;
+}
+.total {
+  background: #fff;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid #f0f0f0;
+}
+.total .label {
+  font-size: 13px;
+  color: var(--muted);
+}
+.total .value {
+  font-size: 18px;
+  font-weight: 600;
+  text-align: right;
+}
+.total.big .value {
+  font-size: 20px;
+  color: var(--blue);
+}
+@media (max-width: 700px) {
+  .grid {
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  }
+  .site-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+}
+
+/* --- SOLUCIÓN PDF: Oculto por defecto --- */
+#printarea {
+  display: none;
+  background: white;
+  width: 800px;
+}
