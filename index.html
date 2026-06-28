@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
   <head>
     <meta charset="utf-8" />
@@ -9,9 +9,18 @@
   <body>
     <div id="contenido-liquidacion">
       <header class="site-header">
-        <div class="center">
+        <div class="left">
           <div class="brand">EXPORTACIONES EMATHEW S.A.S</div>
           <div class="meta">SISTEMA DE LIQUIDACIÓN DE EMBARQUES</div>
+        </div>
+        <div class="nav-menu" style="margin-top: 10px">
+          <a
+            href="pago_productores.html"
+            class="btn primary"
+            style="text-decoration: none; display: inline-block"
+          >
+            Pago Productores
+          </a>
         </div>
       </header>
 
@@ -25,11 +34,19 @@
             </div>
             <div class="field">
               <label>Productor</label>
-              <input id="productor_nombre" type="text" placeholder="TEODORO NISPERUZA" />
+              <input
+                id="productor_nombre"
+                type="text"
+                placeholder="TEODORO NISPERUZA"
+              />
             </div>
             <div class="field">
               <label>Banco</label>
-              <input id="productor_banco" type="text" placeholder="BANCOLOMBIA" />
+              <input
+                id="productor_banco"
+                type="text"
+                placeholder="BANCOLOMBIA"
+              />
             </div>
             <div class="field">
               <label>Tipo de cuenta</label>
@@ -56,7 +73,9 @@
           <section class="card section">
             <h3>2. Pagos</h3>
             <div class="actions">
-              <button id="addPago" class="btn primary" type="button">+ Agregar pago</button>
+              <button id="addPago" class="btn primary" type="button">
+                + Agregar pago
+              </button>
             </div>
             <div class="table-wrap">
               <table id="tablaPagos">
@@ -80,7 +99,9 @@
           <section class="card section">
             <h3>3. Transporte</h3>
             <div class="actions">
-              <button id="addTrans" class="btn primary" type="button">+ Agregar transporte</button>
+              <button id="addTrans" class="btn primary" type="button">
+                + Agregar transporte
+              </button>
             </div>
             <div class="table-wrap">
               <table id="tablaTransporte">
@@ -101,7 +122,9 @@
           <section class="card section">
             <h3>4. Gastos</h3>
             <div class="actions">
-              <button id="addGasto" class="btn primary" type="button">+ Agregar gasto</button>
+              <button id="addGasto" class="btn primary" type="button">
+                + Agregar gasto
+              </button>
             </div>
             <div class="table-wrap">
               <table id="tablaGastos">
@@ -122,7 +145,9 @@
           <section class="card section">
             <h3>5. Préstamos</h3>
             <div class="actions">
-              <button id="addPrest" class="btn primary" type="button">+ Agregar préstamo</button>
+              <button id="addPrest" class="btn primary" type="button">
+                + Agregar préstamo
+              </button>
             </div>
             <div class="table-wrap">
               <table id="tablaPrestamos">
@@ -184,8 +209,14 @@
             </div>
 
             <div class="actions" style="margin-top: 12px">
-              <button id="calcular" class="btn" type="button">Recalcular</button>
-              <button id="procesarLiquidacion" class="btn primary" type="button">
+              <button id="calcular" class="btn" type="button">
+                Recalcular
+              </button>
+              <button
+                id="procesarLiquidacion"
+                class="btn primary"
+                type="button"
+              >
                 Guardar y Exportar PDF
               </button>
               <span id="status" class="small"></span>
