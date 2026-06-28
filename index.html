@@ -9,15 +9,9 @@
   <body>
     <div id="contenido-liquidacion">
       <header class="site-header">
-        <div class="left">
+        <div class="center">
           <div class="brand">EXPORTACIONES EMATHEW S.A.S</div>
           <div class="meta">SISTEMA DE LIQUIDACIÓN DE EMBARQUES</div>
-        </div>
-        <div class="right">
-          <div>IBM PRODUCTOR</div>
-          <div class="producer-id">
-            3219 <strong id="producer_name_header">TEODORO NISPERUZA</strong>
-          </div>
         </div>
       </header>
 
@@ -26,52 +20,43 @@
           <h2>1. Datos del Productor</h2>
           <div class="grid">
             <div class="field">
-              <label>Productor</label
-              ><input
-                id="productor_nombre"
-                type="text"
-                placeholder="TEODORO NISPERUZA"
-              />
+              <label>Código (Presiona Tab/Click fuera para buscar)</label>
+              <input id="productor_codigo" type="text" placeholder="Ej: 1024" />
             </div>
             <div class="field">
-              <label>Código</label><input id="productor_codigo" type="text" />
+              <label>Productor</label>
+              <input id="productor_nombre" type="text" placeholder="TEODORO NISPERUZA" />
             </div>
             <div class="field">
-              <label>Banco</label
-              ><input
-                id="productor_banco"
-                type="text"
-                placeholder="BANCOLOMBIA"
-              />
+              <label>Banco</label>
+              <input id="productor_banco" type="text" placeholder="BANCOLOMBIA" />
             </div>
             <div class="field">
-              <label>Tipo de cuenta</label
-              ><input id="productor_tipo_cuenta" type="text" />
+              <label>Tipo de cuenta</label>
+              <input id="productor_tipo_cuenta" type="text" />
             </div>
             <div class="field">
-              <label>Número de cuenta</label
-              ><input id="productor_num_cuenta" type="text" />
+              <label>Número de cuenta</label>
+              <input id="productor_num_cuenta" type="text" />
             </div>
             <div class="field">
-              <label>Documento titular</label
-              ><input id="productor_documento" type="text" />
+              <label>Documento titular</label>
+              <input id="productor_documento" type="text" />
             </div>
             <div class="field">
-              <label>Nombre titular</label
-              ><input id="productor_titular" type="text" />
+              <label>Nombre titular</label>
+              <input id="productor_titular" type="text" />
             </div>
             <div class="field">
-              <label>Semana (editable)</label
-              ><input id="semana" type="number" min="1" max="53" />
+              <label>Semana (editable)</label>
+              <input id="semana" type="number" min="1" max="53" />
             </div>
           </div>
 
           <section class="card section">
             <h3>2. Pagos</h3>
             <div class="actions">
-              <button id="addPago" class="btn primary" type="button">
-                + Agregar pago
-              </button>
+              <button id="addPago" class="btn primary" type="button">+ Agregar pago</button>
             </div>
             <div class="table-wrap">
               <table id="tablaPagos">
@@ -95,9 +80,7 @@
           <section class="card section">
             <h3>3. Transporte</h3>
             <div class="actions">
-              <button id="addTrans" class="btn primary" type="button">
-                + Agregar transporte
-              </button>
+              <button id="addTrans" class="btn primary" type="button">+ Agregar transporte</button>
             </div>
             <div class="table-wrap">
               <table id="tablaTransporte">
@@ -118,9 +101,7 @@
           <section class="card section">
             <h3>4. Gastos</h3>
             <div class="actions">
-              <button id="addGasto" class="btn primary" type="button">
-                + Agregar gasto
-              </button>
+              <button id="addGasto" class="btn primary" type="button">+ Agregar gasto</button>
             </div>
             <div class="table-wrap">
               <table id="tablaGastos">
@@ -141,9 +122,7 @@
           <section class="card section">
             <h3>5. Préstamos</h3>
             <div class="actions">
-              <button id="addPrest" class="btn primary" type="button">
-                + Agregar préstamo
-              </button>
+              <button id="addPrest" class="btn primary" type="button">+ Agregar préstamo</button>
             </div>
             <div class="table-wrap">
               <table id="tablaPrestamos">
@@ -205,14 +184,9 @@
             </div>
 
             <div class="actions" style="margin-top: 12px">
-              <button id="calcular" class="btn" type="button">
-                Recalcular
-              </button>
-              <button id="guardar" class="btn primary" type="button">
-                Guardar en Supabase
-              </button>
-              <button id="exportPdf" class="btn" type="button">
-                Exportar a PDF
+              <button id="calcular" class="btn" type="button">Recalcular</button>
+              <button id="procesarLiquidacion" class="btn primary" type="button">
+                Guardar y Exportar PDF
               </button>
               <span id="status" class="small"></span>
             </div>

@@ -1,9 +1,8 @@
 /* ============================================================
    CONFIGURACIÓN SUPABASE
 ============================================================ */
-const SUPABASE_URL = "https://aqfgrmtbfekodpusjkhv.supabase.co";
-const SUPABASE_ANON_KEY =
-  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFxZmdybXRiZmVrb2RwdXNqa2h2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjQ1MjI2NzksImV4cCI6MjA4MDA5ODY3OX0.VDppQrk0CD_qCIGDz-kASTONGNxSXASwlPyl3uv9zfk";
+const SUPABASE_URL = "https://lqcxikznuruxpdmcvnmi.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable__p3d4XZqKEGyX_wD3m0GYg_wifdQk9F";
 
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -26,7 +25,7 @@ function fmt(n) {
 
 function getWeekNumber(date = new Date()) {
   const target = new Date(
-    Date.UTC(date.getFullYear(), date.getMonth(), date.getDate())
+    Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()),
   );
   const dayNum = target.getUTCDay() || 7;
   target.setUTCDate(target.getUTCDate() + 4 - dayNum);
@@ -127,7 +126,7 @@ function addPagoRow(data = {}) {
     tdWrap(trm),
     tdWrap(rechaz),
     tdWrap(subtotal),
-    tdWrap(del)
+    tdWrap(del),
   );
 
   tablaPagosBody.appendChild(tr);
@@ -163,7 +162,7 @@ function addTransRow(data = {}) {
     tdWrap(valor),
     tdWrap(cajas),
     tdWrap(total),
-    tdWrap(del)
+    tdWrap(del),
   );
   tablaTransBody.appendChild(tr);
   recalc();
@@ -198,7 +197,7 @@ function addGastoRow(data = {}) {
     tdWrap(valor),
     tdWrap(cant),
     tdWrap(subtotal),
-    tdWrap(del)
+    tdWrap(del),
   );
   tablaGastosBody.appendChild(tr);
   recalc();
@@ -250,7 +249,7 @@ function addPrestRow(data = {}) {
     tdWrap(abono),
     tdWrap(totalAb),
     tdWrap(pendiente),
-    tdWrap(del)
+    tdWrap(del),
   );
 
   tablaPrestBody.appendChild(tr);
@@ -323,13 +322,60 @@ document.addEventListener("input", (e) => {
    SINCRONIZAR HEADER CON NOMBRE
 ============================================================ */
 document.getElementById("productor_nombre").addEventListener("input", (e) => {
-  productorHeader.textContent = e.target.value || "TEODORO NISPERUZA";
+  if (productorHeader) {
+    productorHeader.textContent = e.target.value || "TEODORO NISPERUZA";
+  }
+});
+
+/* ============================================================
+   BUSCAR PRODUCTOR POR CÓDIGO (AUTOCOMPLETAR)
+============================================================ */
+document.getElementById("productor_codigo").addEventListener("blur", async (e) => {
+  const codigo = e.target.value.trim();
+  if (!codigo) return;
+
+  if (statusEl) statusEl.textContent = "Buscando productor...";
+
+  try {
+    const { data: productor, error } = await supabaseClient
+      .from("productores")
+      .select("*")
+      .eq("codigo", codigo)
+      .maybeSingle();
+
+    if (error) throw error;
+
+    if (productor) {
+      document.getElementById("productor_nombre").value = productor.nombre || "";
+      document.getElementById("productor_banco").value = productor.banco || "";
+      document.getElementById("productor_tipo_cuenta").value = productor.tipo_cuenta || "";
+      document.getElementById("productor_num_cuenta").value = productor.numero_cuenta || "";
+      document.getElementById("productor_documento").value = productor.documento || "";
+      document.getElementById("productor_titular").value = productor.titular || "";
+
+      if (productorHeader) {
+        productorHeader.textContent = productor.nombre || "TEODORO NISPERUZA";
+      }
+
+      if (statusEl) {
+        statusEl.textContent = "¡Productor encontrado e importado!";
+        setTimeout(() => (statusEl.textContent = ""), 2500);
+      }
+    } else {
+      if (statusEl) {
+        statusEl.textContent = "Código disponible (Nuevo productor).";
+        setTimeout(() => (statusEl.textContent = ""), 3000);
+      }
+    }
+  } catch (err) {
+    console.error("Error al buscar productor:", err);
+    if (statusEl) statusEl.textContent = "Error al verificar código.";
+  }
 });
 
 /* ============================================================
    FUNCIONES PDF (CORREGIDO: NOMBRE, LOGO LOCAL Y COLORES)
 ============================================================ */
-// 1. Helper para convertir tablas
 function generarTablaPDF(selectorTabla) {
   const tablaOriginal = document.querySelector(selectorTabla);
   if (!tablaOriginal) return "";
@@ -363,13 +409,7 @@ function generarTablaPDF(selectorTabla) {
   return html;
 }
 
-// 2. Función Principal Exportar
 async function generarPDF() {
-  const btnExport = document.getElementById("exportPdf");
-  const textoOriginal = btnExport.textContent;
-  btnExport.textContent = "Generando PDF...";
-  btnExport.disabled = true;
-
   try {
     const productor =
       document.getElementById("productor_nombre").value || "N/A";
@@ -385,9 +425,6 @@ async function generarPDF() {
 
     const semana = document.getElementById("semana").value;
     const fecha = new Date().toLocaleString("es-CO");
-
-    // --- CAMBIO: RUTA LOCAL DEL LOGO ---
-    // Recuerda abrir el proyecto con un servidor local para que cargue
     const logoUrl = "logo.jpeg";
 
     const pagosHTML = generarTablaPDF("#tablaPagos");
@@ -395,42 +432,31 @@ async function generarPDF() {
     const gastosHTML = generarTablaPDF("#tablaGastos");
     const prestHTML = generarTablaPDF("#tablaPrestamos");
 
-    // --- CAMBIO: COLOR VERDE EN TOTAL A PAGAR ---
     const totalesHTML = `
       <table class="print-table" style="width:100%; border-collapse: collapse; font-size: 14px; margin-top: 20px; font-family: sans-serif;">
           <tr class="no-break">
             <td style="padding:6px; font-weight:bold;">Total Pagos:</td>
-            <td style="padding:6px; text-align:right;">${
-              totalPagosEl.textContent
-            }</td>
+            <td style="padding:6px; text-align:right;">${totalPagosEl.textContent}</td>
           </tr>
           <tr class="no-break">
             <td style="padding:6px;">(-) Total Deducciones:</td>
-            <td style="padding:6px; text-align:right;">${
-              totalDeduEl.textContent
-            }</td>
+            <td style="padding:6px; text-align:right;">${totalDeduEl.textContent}</td>
           </tr>
           <tr class="no-break">
             <td style="padding:6px;">(-) Retención:</td>
-            <td style="padding:6px; text-align:right;">${fmt(
-              inputRet.value
-            )}</td>
+            <td style="padding:6px; text-align:right;">${fmt(inputRet.value)}</td>
           </tr>
           <tr class="no-break" style="background-color: #f0f0f0;">
             <td style="padding:8px; font-weight:bold; font-size: 16px;">TOTAL A PAGAR:</td>
-            <td style="padding:8px; text-align:right; font-weight:bold; font-size: 16px; color: #004A29;">${
-              totalAPagarEl.textContent
-            }</td>
+            <td style="padding:8px; text-align:right; font-weight:bold; font-size: 16px; color: #004A29;">${totalAPagarEl.textContent}</td>
           </tr>
       </table>
     `;
 
     const printarea = document.getElementById("printarea");
 
-    // --- ARMAMOS EL HTML CON UN BLOQUE DE ESTILO CSS INTERNO ---
     printarea.innerHTML = `
         <style>
-          /* Forzar que las tablas y filas no se rompan por dentro */
           tr, td, th {
              page-break-inside: avoid !important;
              break-inside: avoid !important;
@@ -440,20 +466,17 @@ async function generarPDF() {
              break-inside: avoid !important;
           }
           .print-container {
-             /* Padding 0 para maximizar espacio */
              padding: 0px; 
              font-family: Arial, sans-serif; 
              color: #333; 
              background: white;
-             width: 100%; /* Asegurar que ocupe el ancho disponible */
+             width: 100%;
           }
         </style>
 
         <div class="print-container">
-            
             <div style="display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 25px; border-bottom: 2px solid #004A29; padding-bottom: 15px;">
                <img src="${logoUrl}" alt="Logo" style="height: 90px; width: auto; margin-right: 20px; object-fit: contain;">
-               
                <div style="text-align: right; flex-grow: 1; padding-top: 10px;">
                   <h2 style="margin:0; color: #004A29; font-size: 24px; line-height: 1.2;">EXPORTACIONES EMATHEW S.A.S</h2>
                   <p style="margin:5px 0; color: #666; font-size: 14px;">SISTEMA DE LIQUIDACIÓN DE EMBARQUES</p>
@@ -462,7 +485,6 @@ async function generarPDF() {
             
             <div class="no-break" style="margin-bottom: 25px; background: #f9f9f9; padding: 15px; border-radius: 8px; border: 1px solid #eee;">
               <h3 style="margin-top: 0; color: #004A29; font-size: 16px; border-bottom: 1px solid #e0e0e0; padding-bottom: 8px; margin-bottom: 15px;">Información del Productor</h3>
-              
               <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: 13px;">
                   <div><strong style="color:#555;">Productor:</strong> <span style="font-size:14px">${productor}</span></div>
                   <div><strong style="color:#555;">Código:</strong> ${codigo}</div>
@@ -497,7 +519,6 @@ async function generarPDF() {
         </div>
     `;
 
-    // Visualizar temporalmente
     printarea.style.display = "block";
     printarea.style.position = "absolute";
     printarea.style.left = "0";
@@ -511,212 +532,269 @@ async function generarPDF() {
 
     const sideMargin = 20;
     const verticalMargin = 40;
-
     const margins = [verticalMargin, sideMargin, verticalMargin, sideMargin];
 
-    pdf.html(printarea, {
-      x: sideMargin,
-      y: verticalMargin,
-      html2canvas: {
-        scale: 0.6,
-        useCORS: true,
-        logging: false,
-      },
-      width: pdf.internal.pageSize.getWidth() - sideMargin * 2,
-      windowWidth: 1000,
-      margin: margins,
-      autoPaging: "text",
-      callback: function (doc) {
-        doc.save(
-          `Liquidacion_${productor
-            .replace(/\s+/g, "_")
-            .substring(0, 20)}_Semana_${semana}.pdf`
-        );
-        printarea.style.display = "none";
-        btnExport.textContent = textoOriginal;
-        btnExport.disabled = false;
-      },
+    return new Promise((resolve) => {
+      pdf.html(printarea, {
+        x: sideMargin,
+        y: verticalMargin,
+        html2canvas: {
+          scale: 0.6,
+          useCORS: true,
+          logging: false,
+        },
+        width: pdf.internal.pageSize.getWidth() - sideMargin * 2,
+        windowWidth: 1000,
+        margin: margins,
+        autoPaging: "text",
+        callback: function (doc) {
+          doc.save(
+            `Liquidacion_${productor.replace(/\s+/g, "_").substring(0, 20)}_Semana_${semana}.pdf`,
+          );
+          printarea.style.display = "none";
+          resolve();
+        },
+      });
     });
   } catch (error) {
     console.error("Error al generar PDF:", error);
     alert("Hubo un error al generar el PDF. Revisa la consola.");
     document.getElementById("printarea").style.display = "none";
-    btnExport.textContent = textoOriginal;
-    btnExport.disabled = false;
   }
 }
 
-document.addEventListener("DOMContentLoaded", () => {
-  const btn = document.getElementById("exportPdf");
-  if (btn) btn.addEventListener("click", generarPDF);
-});
+/* ============================================================
+   FUNCIÓN PARA LIMPIAR EL FORMULARIO
+============================================================ */
+function limpiarFormulario() {
+  document.getElementById("productor_nombre").value = "";
+  document.getElementById("productor_codigo").value = "";
+  document.getElementById("productor_banco").value = "";
+  document.getElementById("productor_tipo_cuenta").value = "";
+  document.getElementById("productor_num_cuenta").value = "";
+  document.getElementById("productor_documento").value = "";
+  document.getElementById("productor_titular").value = "";
+
+  if (productorHeader) {
+    productorHeader.textContent = "TEODORO NISPERUZA";
+  }
+
+  tablaPagosBody.innerHTML = "";
+  tablaTransBody.innerHTML = "";
+  tablaGastosBody.innerHTML = "";
+  tablaPrestBody.innerHTML = "";
+
+  addPagoRow();
+  addTransRow();
+  addGastoRow();
+  addPrestRow();
+
+  inputRet.value = 0;
+
+  const now = new Date();
+  semanaInput.value = getWeekNumber(now);
+  calcularTotales();
+}
 
 /* ============================================================
-   GUARDAR EN SUPABASE
+   BOTÓN ÚNICO: GUARDAR EN SUPABASE, GENERAR PDF Y LIMPIAR
 ============================================================ */
-document.getElementById("guardar").addEventListener("click", async () => {
-  statusEl.textContent = "Guardando...";
+document
+  .getElementById("procesarLiquidacion")
+  .addEventListener("click", async () => {
+    const btnProcesar = document.getElementById("procesarLiquidacion");
+    const textoOriginal = btnProcesar.textContent;
 
-  try {
     const nombre = document.getElementById("productor_nombre").value.trim();
-    if (!nombre) {
-      alert("Completa el nombre del productor");
-      statusEl.textContent = "";
+    const codigo = document.getElementById("productor_codigo").value.trim();
+
+    if (!nombre || !codigo) {
+      alert("Por favor, completa el Código y el Nombre del productor antes de procesar.");
       return;
     }
 
-    // Insert productor
-    const productorPayload = {
-      nombre,
-      codigo: document.getElementById("productor_codigo").value.trim(),
-      banco: document.getElementById("productor_banco").value.trim(),
-      tipo_cuenta: document
-        .getElementById("productor_tipo_cuenta")
-        .value.trim(),
-      numero_cuenta: document
-        .getElementById("productor_num_cuenta")
-        .value.trim(),
-      documento: document.getElementById("productor_documento").value.trim(),
-      titular: document.getElementById("productor_titular").value.trim(),
-    };
+    btnProcesar.textContent = "Procesando todo...";
+    btnProcesar.disabled = true;
+    statusEl.textContent = "Guardando en base de datos...";
 
-    const { data: prodInsert, error: errProd } = await supabaseClient
-      .from("productores")
-      .insert(productorPayload)
-      .select()
-      .maybeSingle();
+    try {
+      /* --------- PASO 1: VERIFICAR SI EL PRODUCTOR YA EXISTE --------- */
+      const { data: existente, error: errCheck } = await supabaseClient
+        .from("productores")
+        .select("id")
+        .eq("codigo", codigo)
+        .maybeSingle();
 
-    if (errProd) throw errProd;
-    const productorId = prodInsert.id;
+      if (errCheck) throw errCheck;
 
-    // Insert liquidación
-    calcularTotales();
-    const now = new Date();
+      let productorId;
 
-    const liquidPayload = {
-      productor_id: productorId,
-      total_pagos: toNum(totalPagosEl.textContent),
-      total_deducciones: toNum(totalDeduEl.textContent),
-      total_retencion: toNum(inputRet.value),
-      total_a_pagar: toNum(totalAPagarEl.textContent),
-      fecha_liquidacion: now.toISOString(),
-      semana: parseInt(semanaInput.value),
-    };
+      const productorPayload = {
+        nombre,
+        codigo,
+        banco: document.getElementById("productor_banco").value.trim(),
+        tipo_cuenta: document.getElementById("productor_tipo_cuenta").value.trim(),
+        numero_cuenta: document.getElementById("productor_num_cuenta").value.trim(),
+        documento: document.getElementById("productor_documento").value.trim(),
+        titular: document.getElementById("productor_titular").value.trim(),
+      };
 
-    const { data: liqInsert, error: errL } = await supabaseClient
-      .from("liquidaciones")
-      .insert(liquidPayload)
-      .select()
-      .maybeSingle();
+      if (existente) {
+        // SI EXISTE: Actualizamos sus datos (Evita el error de clave duplicada)
+        productorId = existente.id;
+        const { error: errUpdate } = await supabaseClient
+          .from("productores")
+          .update(productorPayload)
+          .eq("id", productorId);
 
-    if (errL) throw errL;
-    const liqId = liqInsert.id;
+        if (errUpdate) throw errUpdate;
+      } else {
+        // SI NO EXISTE: Hacemos el Insert regular
+        const { data: prodInsert, error: errProd } = await supabaseClient
+          .from("productores")
+          .insert(productorPayload)
+          .select()
+          .maybeSingle();
 
-    // Tablas relacionadas
-    const pagosPayload = [];
-    const transPayload = [];
-    const gastosPayload = [];
-    const prestPayload = [];
-
-    tablaPagosBody.querySelectorAll("tr").forEach((tr) => {
-      const fecha =
-        tr.cells[0].querySelector("input").value ||
-        new Date().toISOString().slice(0, 10);
-      const tipo = tr.cells[1].querySelector("input").value;
-      const cajas = toNum(tr.cells[2].querySelector("input").value);
-      const valor = toNum(tr.cells[3].querySelector("input").value);
-      const trm = toNum(tr.cells[4].querySelector("input").value);
-      const rechaz = toNum(tr.cells[5].querySelector("input").value);
-      const sub = toNum(tr.cells[6].querySelector("input").value);
-
-      if (tipo || cajas || valor || sub) {
-        pagosPayload.push({
-          liquidacion_id: liqId,
-          fecha,
-          tipo_fruta: tipo,
-          cajas,
-          valor_caja: valor,
-          trm,
-          rechazadas: rechaz,
-          subtotal: sub,
-        });
+        if (errProd) throw errProd;
+        productorId = prodInsert.id;
       }
-    });
 
-    if (pagosPayload.length)
-      await supabaseClient.from("pagos").insert(pagosPayload);
+      calcularTotales();
+      const now = new Date();
 
-    tablaTransBody.querySelectorAll("tr").forEach((tr) => {
-      const sector = tr.cells[0].querySelector("input").value;
-      const valor = toNum(tr.cells[1].querySelector("input").value);
-      const cajas = toNum(tr.cells[2].querySelector("input").value);
-      const total = toNum(tr.cells[3].querySelector("input").value);
+      /* --------- PASO 2: GUARDAR LIQUIDACIÓN --------- */
+      const liquidPayload = {
+        productor_id: productorId,
+        total_pagos: toNum(totalPagosEl.textContent),
+        total_deducciones: toNum(totalDeduEl.textContent),
+        total_retencion: toNum(inputRet.value),
+        total_a_pagar: toNum(totalAPagarEl.textContent),
+        fecha_liquidacion: now.toISOString(),
+        semana: parseInt(semanaInput.value),
+      };
 
-      if (sector || valor || cajas || total)
-        transPayload.push({
-          liquidacion_id: liqId,
-          sector,
-          valor_unitario: valor,
-          cajas,
-          total,
-        });
-    });
+      const { data: liqInsert, error: errL } = await supabaseClient
+        .from("liquidaciones")
+        .insert(liquidPayload)
+        .select()
+        .maybeSingle();
 
-    if (transPayload.length)
-      await supabaseClient.from("transporte").insert(transPayload);
+      if (errL) throw errL;
+      const liqId = liqInsert.id;
 
-    tablaGastosBody.querySelectorAll("tr").forEach((tr) => {
-      const tipo = tr.cells[0].querySelector("input").value;
-      const valor = toNum(tr.cells[1].querySelector("input").value);
-      const cant = toNum(tr.cells[2].querySelector("input").value);
-      const sub = toNum(tr.cells[3].querySelector("input").value);
+      const pagosPayload = [];
+      const transPayload = [];
+      const gastosPayload = [];
+      const prestPayload = [];
 
-      if (tipo || valor || cant || sub)
-        gastosPayload.push({
-          liquidacion_id: liqId,
-          tipo_gasto: tipo,
-          valor_unitario: valor,
-          cantidad: cant,
-          subtotal: sub,
-        });
-    });
+      tablaPagosBody.querySelectorAll("tr").forEach((tr) => {
+        const fecha =
+          tr.cells[0].querySelector("input").value ||
+          new Date().toISOString().slice(0, 10);
+        const tipo = tr.cells[1].querySelector("input").value;
+        const cajas = toNum(tr.cells[2].querySelector("input").value);
+        const valor = toNum(tr.cells[3].querySelector("input").value);
+        const trm = toNum(tr.cells[4].querySelector("input").value);
+        const rechaz = toNum(tr.cells[5].querySelector("input").value);
+        const sub = toNum(tr.cells[6].querySelector("input").value);
 
-    if (gastosPayload.length)
-      await supabaseClient.from("gastos").insert(gastosPayload);
+        if (tipo || cajas || valor || sub) {
+          pagosPayload.push({
+            liquidacion_id: liqId,
+            fecha,
+            tipo_fruta: tipo,
+            cajas,
+            valor_caja: valor,
+            trm,
+            rechazadas: rechaz,
+            subtotal: sub,
+          });
+        }
+      });
+      if (pagosPayload.length)
+        await supabaseClient.from("pagos").insert(pagosPayload);
 
-    tablaPrestBody.querySelectorAll("tr").forEach((tr) => {
-      const fecha =
-        tr.cells[0].querySelector("input").value ||
-        new Date().toISOString().slice(0, 10);
-      const v = toNum(tr.cells[1].querySelector("input").value);
-      const d = toNum(tr.cells[2].querySelector("input").value);
-      const a = toNum(tr.cells[3].querySelector("input").value);
-      const totalAb = toNum(tr.cells[4].querySelector("input").value);
-      const pend = toNum(tr.cells[5].querySelector("input").value);
+      tablaTransBody.querySelectorAll("tr").forEach((tr) => {
+        const sector = tr.cells[0].querySelector("input").value;
+        const valor = toNum(tr.cells[1].querySelector("input").value);
+        const cajas = toNum(tr.cells[2].querySelector("input").value);
+        const total = toNum(tr.cells[3].querySelector("input").value);
 
-      if (v || d || a)
-        prestPayload.push({
-          liquidacion_id: liqId,
-          fecha,
-          valor_prestado: v,
-          descuento: d,
-          abono: a,
-          total_abonado: totalAb,
-          pendiente: pend,
-        });
-    });
+        if (sector || valor || cajas || total)
+          transPayload.push({
+            liquidacion_id: liqId,
+            sector,
+            valor_unitario: valor,
+            cajas,
+            total,
+          });
+      });
+      if (transPayload.length)
+        await supabaseClient.from("transporte").insert(transPayload);
 
-    if (prestPayload.length)
-      await supabaseClient.from("prestamos").insert(prestPayload);
+      tablaGastosBody.querySelectorAll("tr").forEach((tr) => {
+        const tipo = tr.cells[0].querySelector("input").value;
+        const valor = toNum(tr.cells[1].querySelector("input").value);
+        const cant = toNum(tr.cells[2].querySelector("input").value);
+        const sub = toNum(tr.cells[3].querySelector("input").value);
 
-    statusEl.textContent = "Guardado correctamente ✔";
-    setTimeout(() => (statusEl.textContent = ""), 2000);
-  } catch (err) {
-    console.error(err);
-    statusEl.textContent = "";
-    alert("Error: " + err.message);
-  }
-});
+        if (tipo || valor || cant || sub)
+          gastosPayload.push({
+            liquidacion_id: liqId,
+            tipo_gasto: tipo,
+            valor_unitario: valor,
+            cantidad: cant,
+            subtotal: sub,
+          });
+      });
+      if (gastosPayload.length)
+        await supabaseClient.from("gastos").insert(gastosPayload);
+
+      tablaPrestBody.querySelectorAll("tr").forEach((tr) => {
+        const fecha =
+          tr.cells[0].querySelector("input").value ||
+          new Date().toISOString().slice(0, 10);
+        const v = toNum(tr.cells[1].querySelector("input").value);
+        const d = toNum(tr.cells[2].querySelector("input").value);
+        const a = toNum(tr.cells[3].querySelector("input").value);
+        const totalAb = toNum(tr.cells[4].querySelector("input").value);
+        const pend = toNum(tr.cells[5].querySelector("input").value);
+
+        if (v || d || a)
+          prestPayload.push({
+            liquidacion_id: liqId,
+            fecha,
+            valor_prestado: v,
+            descuento: d,
+            abono: a,
+            total_abonado: totalAb,
+            pendiente: pend,
+          });
+      });
+      if (prestPayload.length)
+        await supabaseClient.from("prestamos").insert(prestPayload);
+
+      statusEl.textContent = "¡Guardado con éxito! Generando PDF...";
+
+      /* --------- PASO 3: GENERAR EL PDF --------- */
+      await generarPDF();
+
+      /* --------- PASO 4: LIMPIAR TODO --------- */
+      statusEl.textContent = "Limpiando formulario...";
+      limpiarFormulario();
+
+      statusEl.textContent = "¡Todo procesado correctamente ✔!";
+      setTimeout(() => (statusEl.textContent = ""), 3000);
+    } catch (err) {
+      console.error(err);
+      alert("Hubo un error en el proceso: " + err.message);
+      statusEl.textContent = "Error en el proceso.";
+    } finally {
+      btnProcesar.textContent = textoOriginal;
+      btnProcesar.disabled = false;
+    }
+  });
 
 /* ============================================================
    CALCULAR EN LOAD
@@ -727,8 +805,10 @@ window.addEventListener("load", () => {
   fechaLiqDisplay.textContent = now.toLocaleString("es-CO");
   semanaDisplay.textContent = semanaInput.value;
 
-  productorHeader.textContent =
-    document.getElementById("productor_nombre").value || "TEODORO NISPERUZA";
+  if (productorHeader) {
+    productorHeader.textContent =
+      document.getElementById("productor_nombre").value || "TEODORO NISPERUZA";
+  }
 
   calcularTotales();
 });
